@@ -1,8 +1,8 @@
 #include <pthread.h>
 
 typedef struct {
-    pthread_mutex_t guard;
-    pthread_cond_t cv;
+    pthread_mutex_t mutex;
+    pthread_cond_t cond;
     int locked;
     pthread_t owner;
 } pi_mutex_t;

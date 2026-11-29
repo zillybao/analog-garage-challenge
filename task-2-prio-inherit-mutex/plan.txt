@@ -1,0 +1,30 @@
+thread a
+low priority
+takes mutex
+busy task
+releases mutex
+
+thread b
+medium priority
+busy task
+
+thread c
+high priority
+takes mutex
+task
+releases mutex
+
+thread a starts
+a takes mutex
+thread b starts, thread a stops
+thread c starts
+c needs mutex
+a upgrade priority to high
+a finishes
+a releases mutex
+a reset priority
+c takes mutex
+c finishes
+c releases mutex
+b finishes
+
