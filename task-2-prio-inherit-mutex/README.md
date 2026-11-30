@@ -15,7 +15,10 @@ Implement a mutex with priority inheritance.
 
 ## How it works
 
-Init 
+Init sets up a `pi_mutex_t` with a pthread mutex and cond for waiting, `locked = 0`, and no waiter.
+
+- **lock** - if free, the caller becomes owner and records its base and effective priority; if held, the caller becomes the waiter and, if its priority is higher than the owner's effective priority, raises the owner to match with `pthread_setschedparam`, then waits on the cond
+- **unlock** - restores the owner to its base priority, clears `locked` and the waiter state, then signals the waiting thread so it can take the mutex
 
 Test output:
 ```
