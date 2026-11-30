@@ -2,61 +2,47 @@
 #include <pthread.h>
 #include <stdio.h>
 
-int x = 0;
-
-void* foo(void* arg){
-    pi_mutex_t* mutex = arg;
-    for (int i = 0; i < 1000000; i++){
-        pi_mutex_lock(mutex);
-        x = x + 1;
-        pi_mutex_unlock(mutex);
-    }
+void* foo_l(void* arg){
     return NULL;
 }
 
-// void* foo_a(void* arg){
-//     mut_t* mut = arg;
+void* foo_m(void* arg){
+    return NULL;
+}
 
-//     printf("thread a start: wait until ready\n");
-//     pthread_mutex_lock(&mut->mutex);
+void* foo_h(void* arg){
+    return NULL;
+}
 
-//     while (!ready) {
-//         pthread_cond_wait(&mut->cond, &mut->mutex);
-//     }
-
-//     printf("thread a got it\n");
-//     pthread_mutex_unlock(&mut->mutex);
-//     return NULL;
-// }
-
-// void* foo_b(void* arg){
-//     mut_t* mut = arg;
-    
-//     printf("thread b starting: wait\n");
-//     Sleep(3000);
-
-//     pthread_mutex_lock(&mut->mutex);
-//     ready = 1;
-//     pthread_cond_signal(&mut->cond);
-//     pthread_mutex_unlock(&mut->mutex);
-//     return NULL;
-// }
+void create_with_prio(pthread_t* t, void* (*fn)(void*), void* arg, int prio){
+    pthread_attr_t attr;
+    struct sched_param sp;
+    pthread_attr_init(&attr);
+    pthread_attr_setschedpolicy(&attr, SCHED_FIFO);
+    pthread_attr_setinheritsched(&attr, PTHREAD_EXPLICIT_SCHED);
+    sp.sched_priority = prio;
+    pthread_attr_setschedparam(&attr, &sp);
+    pthread_create(t, &attr, fn, arg);
+    pthread_attr_destroy(&attr);
+}
 
 int main(){
-    pthread_t thread1, thread2;
+    pthread_t thread1, thread2, thread3;
 
     pi_mutex_t m;
     pi_mutex_init(&m);
-    
-    pthread_create(&thread1, NULL, foo, &m);
-    pthread_create(&thread2, NULL, foo, &m);
 
-    // pthread_create(&thread1, NULL, foo_a, &m);
-    // pthread_create(&thread2, NULL, foo_b, &m);
+    thread_arg a1 = {&m, 1};
+    thread_arg a2 = {&m, 2};
+    thread_arg a3 = {&m, 3};
+    
+    create_with_prio(&thread1, foo_l, &a1, a1.prio);
+    create_with_prio(&thread2, foo_m, &a2, a2.prio);
+    create_with_prio(&thread3, foo_h, &a3, a3.prio);
 
     pthread_join(thread1, NULL);
     pthread_join(thread2, NULL);
+    pthread_join(thread3, NULL);
 
-    printf("x: %d\n", x);
     return 0;
 }
